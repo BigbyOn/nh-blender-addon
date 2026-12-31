@@ -77,6 +77,8 @@ _PACKAGE_SUBMODULE_RELOAD_ORDER = (
     "nh_tb_import",
     "nh_statistics",
     "nh_ui_icons",
+    "nh_model_branch",
+    "nh_model_branch_ui",
     "nh_ui_panels",
 )
 for _submodule_name in _PACKAGE_SUBMODULE_RELOAD_ORDER:
@@ -84,10 +86,14 @@ for _submodule_name in _PACKAGE_SUBMODULE_RELOAD_ORDER:
     if _cached_submodule is not None:
         if _submodule_name == "nh_materials":
             _cached_submodule.unregister_runtime()
+        if _submodule_name == "nh_model_branch_ui":
+            _cached_submodule.stop()
         importlib.reload(_cached_submodule)
 del _cached_submodule
 del _submodule_name
 del _PACKAGE_SUBMODULE_RELOAD_ORDER
+
+from . import nh_model_branch_ui as _model_branch_ui
 
 from .nh_assets import (CRAY_OT_AssetLibraryAddCustomByName, CRAY_OT_AssetLibraryAddNewNHObjects, CRAY_OT_AssetLibraryBuildFromFiles, CRAY_OT_AssetLibraryBuildFromFolder, CRAY_OT_AssetLibraryBuildNHObjects, CRAY_OT_AssetLibraryCleanSourceArtifacts, CRAY_OT_AssetLibraryClear, CRAY_OT_AssetLibraryClearCustom, CRAY_OT_AssetLibraryOpenNHBrowser, CRAY_OT_AssetLibraryRemoveCustomByName, CRAY_OT_AssetCutToScene, CRAY_OT_AssetSaveToLibrary, CRAY_OT_ConvertSelectedToProxies, CRAY_OT_DeleteSelectedComponentsKeepVertices, CRAY_OT_MergeByDistanceKeepMaterials, CRAY_OT_OpenFixListFile, CRAY_OT_SelectFixListComponentsOnActiveLOD, CRAY_PG_AssetLibrarySettings)
 from .nh_collider import (CRAY_OT_ApplySavedMaterialHash, CRAY_OT_AutofixLooseVerticesResolution, CRAY_OT_AutofixNgonMeshes, CRAY_OT_BuildCollider, CRAY_OT_ColliderHotkeysInfo, CRAY_OT_CopySelectedFacesToRoadway, CRAY_OT_CopySelectedVertsToGeometry, CRAY_OT_EnsureColliderLOD, CRAY_OT_EnsureRoadwayLOD, CRAY_OT_ExportMaterialHash, CRAY_OT_GenerateFakeTerrainGeometry, CRAY_OT_HullLooseGeometryVerts, CRAY_OT_ImportMaterialHash, CRAY_OT_OpenFireGeometryRvmatFolder, CRAY_OT_OpenNHKeymapPreferences, CRAY_OT_OpenRoadwayMaterialFolder, CRAY_OT_ReportNgonMeshes, CRAY_OT_ResetColliderMaterialSelection, CRAY_OT_ResetMaterialHash, CRAY_OT_RestoreNHDefaultKeymaps, CRAY_OT_SelectColliderMaterialFaces, CRAY_OT_SelectCoplanarPlateIslands, CRAY_OT_SelectIsolatedVertices, CRAY_OT_SelectLooseVerticesOutsideMemory, CRAY_OT_SelectNgonFaces, CRAY_OT_SelectSplitPlanarNgons, CRAY_OT_SetColliderTargetFromActive, CRAY_OT_SetFakeTerrainTargetFromActive, CRAY_OT_SwitchRoadwayExtInt, CRAY_OT_TriangulateNgonFaces, CRAY_OT_WeldRoadwayVertices, _refresh_collider_material_selections_on_load)
@@ -292,6 +298,7 @@ classes = _materials.classes + (
     CRAY_OT_ClearPlainAxisPivotsKeepZ,
     CRAY_OT_IE_ExportCollectionsBatch,
 
+    _model_branch_ui.CRAY_PT_ModelBranch,
     CRAY_PT_ColliderPanel,
     CRAY_PT_ColliderExpPanel,
     CRAY_PT_ClutterProxiesPanel,
@@ -464,6 +471,7 @@ def register():
         bpy.app.timers.register(_ensure_p3d_panel_icon_patch_timer, first_interval=1.0)
 
 def unregister():
+    _model_branch_ui.stop()
     _materials.unregister_runtime()
     if hasattr(bpy.types.Object, "nh_pipe_editor"):
         del bpy.types.Object.nh_pipe_editor
